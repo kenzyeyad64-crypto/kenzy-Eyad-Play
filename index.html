@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>كنزي وإياد</title>
+<meta name="theme-color" content="#161a4a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kenzy &amp; Eyad">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="splash" dir="rtl"><div class="spl-box">
+  <div class="spl-run"><img id="splK" src="img/kenzy_run1.png" alt=""><img id="splE" src="img/eyad_run1.png" alt=""></div>
+  <h1 class="title" id="splTitle">كنزي وإياد</h1>
+  <div class="spl-bar"><i id="splFill"></i></div>
+  <p class="credit"><span data-i="creditBy"></span> <b data-i="creditName"></b></p>
+</div></div>
+<div id="app" dir="rtl" lang="ar">
+  <canvas id="gl"></canvas>
+
+  <!-- HOME -->
+  <section class="ui screen" id="menu">
+    <div class="top">
+      <div class="tools">
+        <div class="row"><button class="icon-btn" id="bLang" aria-label="Language"></button><button class="icon-btn" id="bSettings" aria-label="Settings"></button></div>
+        <div class="row"><button class="icon-btn" id="bInstall" aria-label="Install" hidden>⬇</button><button class="icon-btn" id="bQuests" aria-label="Missions"></button><button class="icon-btn" id="bAbout" aria-label="About"></button></div>
+      </div>
+      <header class="brand">
+        <h1 class="title" id="title"></h1>
+        <p class="tagline" data-i="tagline"></p>
+        <p class="tapnote" data-i="tapDance"></p>
+      </header>
+    </div>
+    <div class="bottom">
+      <div class="panel scrollpanel">
+        <div>
+          <p class="group-label sr" data-i="pickHero"></p>
+          <div class="chars" id="chars" role="group"></div>
+        </div>
+        <div>
+          <p class="group-label sr" data-i="pickVehicle"></p>
+          <div class="seg3" id="vehicles" role="group"></div>
+        </div>
+        <div>
+          <p class="group-label sr" data-i="difficulty"></p>
+          <div class="seg" id="modes" role="group"></div>
+        </div>
+        <button class="btn" id="bAdv" data-i="adventure"></button>
+        <button class="btn alt small" id="bEndless" data-i="endless"></button>
+        <p class="best"><span data-i="best"></span> <b id="mBest">0</b></p>
+      </div>
+      <a class="adbanner" id="adBanner" href="#" target="_blank" rel="noopener" hidden><span class="adtag" data-i="ad"></span><img id="adBannerImg" alt=""></a>
+      <p class="credit"><span data-i="creditBy"></span> <b data-i="creditName"></b></p>
+    </div>
+  </section>
+
+  <!-- LEVEL MAP (houses) -->
+  <section class="ui mapscr" id="map" hidden>
+    <div class="maphead">
+      <button class="icon-btn" id="mapBack" aria-label="Back"></button>
+      <h2 data-i="mapTitle"></h2>
+      <div class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffc531" d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.2 1.2-6.5L2.5 9.5l6.6-.9L12 2.6z"/></svg><span id="mapStars">0</span></div>
+    </div>
+    <div class="mapgrid" id="mapGrid"></div>
+  </section>
+
+  <!-- WORLD PICKER (endless) -->
+  <section class="ui screen center" id="worlds" hidden>
+    <div class="panel">
+      <h2 class="ov-title sm" data-i="worldPick"></h2>
+      <div class="worldgrid" id="worldGrid"></div>
+      <button class="btn alt small" id="bWorldsBack" data-i="cancel"></button>
+    </div>
+  </section>
+
+  <!-- MISSIONS + ACHIEVEMENTS -->
+  <section class="ui mapscr" id="quests" hidden>
+    <div class="maphead">
+      <button class="icon-btn" id="qBack" aria-label="Back"></button>
+      <h2 data-i="questsTitle"></h2>
+      <div class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffc531"/><path d="M12 6l1.7 3.6 3.9.5-2.9 2.7.8 3.9L12 14.7 8.5 16.7l.8-3.9-2.9-2.7 3.9-.5z" fill="#c98f00"/></svg><span id="qMedals">0</span></div>
+    </div>
+    <div class="mapgrid qlist" id="qBody"></div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="ui screen center" id="about" hidden>
+    <div class="panel aboutp">
+      <h2 class="ov-title" data-i="aboutTitle"></h2>
+      <div class="credit-card">
+        <p class="cr-label" data-i="creditBy"></p>
+        <p class="cr-name" data-i="creditName"></p>
+        <span class="cr-line"></span>
+        <p class="cr-dedic" data-i="dedication"></p>
+      </div>
+      <p class="note" data-i="aboutText"></p>
+      <p class="note" id="aboutVer"></p>
+      <button class="btn" id="bAboutBack" data-i="close"></button>
+    </div>
+  </section>
+
+  <!-- HUD -->
+  <section class="ui hud" id="hud" hidden>
+    <div class="hud-top">
+      <div class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffc531"/><circle cx="12" cy="12" r="6.2" fill="#ffe27a" stroke="#c98f00" stroke-width="1.4"/></svg><span id="hCoins">0</span></div>
+      <div class="score"><small data-i="score"></small><strong id="hScore">0</strong></div>
+      <div class="hud-btns">
+        <button class="icon-btn" id="bSound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path id="sndWave" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <button class="icon-btn" id="bPause"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg></button>
+      </div>
+    </div>
+    <div class="prog" id="prog" hidden><div class="progbar"><i id="progFill"></i></div><span class="progicon" id="progHouse"></span></div>
+    <div class="hud-sub">
+      <div class="hearts" id="hHearts" role="img"></div>
+      <div class="powers">
+        <div class="chip mg" id="chMagnet" hidden><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h5v8a3 3 0 0 0 6 0V3h5v8a8 8 0 0 1-16 0V3z"/></svg><span data-i="magnet"></span></div><i id="barMagnet"></i></div>
+        <div class="chip x2" id="chX2" hidden><div><b>×2</b><span data-i="x2"></span></div><i id="barX2"></i></div>
+        <div class="chip jt" id="chJet" hidden><div><b>🚀</b><span data-i="jetChip"></span></div><i id="barJet"></i></div>
+        <div class="chip sh" id="chShield" hidden><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3z"/></svg><span data-i="shield"></span></div></div>
+      </div>
+    </div>
+    <div class="count" id="count" aria-live="polite"></div>
+    <div class="hint" id="hint" hidden><p data-i="hint"></p></div>
+  </section>
+
+  <div id="bubbles" class="bubbles" aria-live="polite"></div>
+  <div id="toast" role="status"></div>
+  <div id="flash"></div>
+
+  <!-- PAUSE -->
+  <section class="ui screen center" id="pause" hidden>
+    <div class="panel">
+      <h2 class="ov-title" data-i="paused"></h2>
+      <button class="btn" id="bResume" data-i="resume"></button>
+      <button class="btn alt small" id="bQuit" data-i="mainMenu"></button>
+    </div>
+  </section>
+
+  <!-- LEVEL COMPLETE -->
+  <section class="ui screen center" id="win" hidden>
+    <div class="panel">
+      <h2 class="ov-title" data-i="arrived"></h2>
+      <div class="winhouse" id="winHouse"></div>
+      <p class="hname" id="winName"></p>
+      <div class="starsrow" id="winStars" role="img"></div>
+      <p class="record" id="winNote" hidden></p>
+      <dl class="stats">
+        <div><dt data-i="coinsL"></dt><dd id="wCoins">0</dd></div>
+        <div><dt data-i="scoreL"></dt><dd id="wScore">0</dd></div>
+      </dl>
+      <button class="btn" id="bNext" data-i="nextLevel"></button>
+      <div class="row2">
+        <button class="btn alt small" id="bReplay" data-i="replay"></button>
+        <button class="btn alt small" id="bWinMap" data-i="toMap"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME OVER -->
+  <section class="ui screen center" id="over" hidden>
+    <div class="panel">
+      <h2 class="ov-title" data-i="over"></h2>
+      <p class="record" id="ovRec" hidden data-i="newRecord"></p>
+      <dl class="stats">
+        <div><dt data-i="distance"></dt><dd id="oDist">0</dd></div>
+        <div><dt data-i="coinsL"></dt><dd id="oCoins">0</dd></div>
+        <div><dt data-i="scoreL"></dt><dd id="oScore">0</dd></div>
+        <div><dt data-i="bestL"></dt><dd id="oBest">0</dd></div>
+      </dl>
+      <button class="btn small" id="bRevive" hidden data-i="watchAd"></button>
+      <button class="btn" id="bAgain" data-i="again"></button>
+      <button class="btn alt small" id="bMenu" data-i="mainMenu"></button>
+    </div>
+  </section>
+
+  <!-- AD OVERLAY -->
+  <section class="ui screen center" id="adOv" hidden style="z-index:60">
+    <div class="panel adpanel">
+      <span class="adtag" data-i="ad"></span>
+      <img id="adImg" alt="">
+      <p id="adNote"></p>
+      <button class="btn small" id="bAdClose" disabled data-i="adClose"></button>
+    </div>
+  </section>
+
+  <!-- PIN -->
+  <section class="ui screen center" id="pinBox" hidden style="z-index:70">
+    <div class="panel">
+      <h2 class="ov-title sm" data-i="pinTitle"></h2>
+      <p class="note" data-i="pinHint"></p>
+      <input id="pinIn" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
+      <p class="err" id="pinErr"></p>
+      <button class="btn" id="bPinOk" data-i="pinOpen"></button>
+      <button class="btn alt small" id="bPinNo" data-i="cancel"></button>
+    </div>
+  </section>
+
+  <!-- SETTINGS (built in js/admin.js) -->
+  <section class="ui sheet" id="settings" hidden style="z-index:80">
+    <div class="sheet-head">
+      <h2 data-i="s.title"></h2>
+      <div class="row">
+        <button class="btn small" id="bSetSave" data-i="s.save"></button>
+        <button class="btn alt small" id="bSetClose" data-i="s.close"></button>
+      </div>
+    </div>
+    <div class="sheet-body" id="setBody"></div>
+  </section>
+
+  <div id="nogl" hidden></div>
+</div>
+
+<script src="js/three.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script src="js/world.js"></script>
+<script src="js/heroes.js"></script>
+<script src="js/items.js"></script>
+<script src="js/fun.js"></script>
+<script src="js/game.js"></script>
+<script src="js/music.js"></script>
+<script src="js/quests.js"></script>
+<script src="js/banter.js"></script>
+<script src="js/ads.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/admin.js"></script>
+<script>
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && window.top===window.self){
+  window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+}
+</script>
+</body>
+</html>
