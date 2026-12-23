@@ -2,9 +2,9 @@
  "name": "كنزي وإياد · Kenzy & Eyad",
  "short_name": "Kenzy & Eyad",
  "description": "3D treasure runner / سباق الكنوز ثلاثي الأبعاد",
- "start_url": "./index.html",
+ "start_url": "./",
  "scope": "./",
- "display": "fullscreen",
+ "display": "standalone",
  "orientation": "portrait",
  "background_color": "#161a4a",
  "theme_color": "#161a4a",
@@ -12,20 +12,32 @@
  "dir": "rtl",
  "icons": [
   {
-   "src": "icons/icon-192.png",
+   "src": "icon-192.png",
    "sizes": "192x192",
-   "type": "image/png"
+   "type": "image/png",
+   "purpose": "any"
   },
   {
-   "src": "icons/icon-512.png",
+   "src": "icon-512.png",
    "sizes": "512x512",
-   "type": "image/png"
+   "type": "image/png",
+   "purpose": "any"
   },
   {
-   "src": "icons/icon-maskable-512.png",
+   "src": "icon-maskable-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
   }
- ]
+ ],
+ "id": "./",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "categories": [
+  "games",
+  "entertainment"
+ ],
+ "prefer_related_applications": false
 }
