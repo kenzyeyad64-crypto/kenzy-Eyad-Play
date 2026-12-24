@@ -1144,6 +1144,7 @@ KZ.saveCfg = () => { KZ.cfg._ts = Date.now(); return KZ.store.set('kz_cfg', KZ.c
 
 /* ---------- live updates: the manager publishes published.json, every phone picks it up ---------- */
 let pubTs = (getPub() || {}).ts || 0, pubBusy = false;
+KZ.setPubTs = t => { pubTs = t; };
 KZ.applyCfgLive = function () {
   KZ.cfg = KZ.loadCfg(); KZ.fixSel(); KZ.applyLevels(); KZ.prog.unlocked = Math.min(KZ.prog.unlocked, KZ.LEVELS.length);
   KZ.applyLang(); KZ.rebuildHeroes(); KZ.updateVisibility(); KZ.setVolume(); KZ.rebuildScenery(); KZ.ui.refresh(); KZ.hooks.cfg.forEach(f => f());
@@ -3485,7 +3486,7 @@ KZ.ui = {
   showAbout() { sfx.click(); showUI(['about']); $('#aboutVer').textContent = t('version') + ' ' + (KZ.VERSION || ''); },
   showQuests() { sfx.click(); KZ.quest.render(); showUI(['quests']); }
 };
-KZ.VERSION = '4.2';
+KZ.VERSION = '4.3';
 
 /* ---------- buttons ---------- */
 const on = (id, f) => $(id).addEventListener('click', f);
@@ -3677,7 +3678,15 @@ function render() {
       '<p class="stat">' + L('جولات: ', 'Runs: ') + '<b>' + st.runs + '</b> · ' + L('بيوت مكتملة: ', 'Houses done: ') + '<b>' + st.wins + '</b></p>' +
       '<p class="stat">' + L('تحليلات كل اللاعبين (Google Analytics): ', 'All players (Google Analytics): ') + '<b>' + (gaOn ? L('مفعّلة ✅', 'ON ✅') : L('غير مفعّلة', 'OFF')) + '</b></p>' +
       '<p class="note">' + L('لترى كل من يفتح اللعبة وعددهم ومدة استخدامهم وبلدانهم: أنشئ حسابًا مجانيًا في analytics.google.com، وانسخ المعرّف G-XXXXXXXXXX وأرسله لي، أو ضعه في index.html عند window.KZ_GA_ID.', 'To see everyone who opens the game, how many, how long and from which countries: create a free account at analytics.google.com and put the G-XXXXXXXXXX id in index.html at window.KZ_GA_ID.') + '</p>' + btn('statreset', L('تصفير إحصائيات هذا الجهاز', 'Reset this device statistics'), 'danger') + '</section>'; }
-  h += '<section class="card"><h3>' + L('نشر للجميع', 'Publish to everyone') + '</h3><p class="note">' + L('اضغط الزر لينزل ملف اسمه published.json. ارفعه على GitHub في نفس مكان index.html (استبدل القديم). بعد دقيقة أو دقيقتين يظهر كل ما عدّلته (اليافطات، الصور، الأسماء، الإعدادات) عند كل من يفتح اللعبة، بدون إعادة تثبيت.', 'Tap the button to download published.json. Upload it to GitHub next to index.html (replace the old one). After a minute or two everything you changed (billboards, photos, names, settings) shows for everyone, no reinstall.') + '</p>' + btn('publish', L('تجهيز ملف النشر للجميع', 'Prepare the file for everyone'), '') + '</section>' +
+  const gh = ghGet();
+  h += '<section class="card"><h3>' + L('نشر للجميع (مباشر)', 'Publish to everyone (live)') + '</h3>' +
+    '<p class="note">' + L('أي تعديل تعمله هنا يظل على هذا الجهاز فقط، لحد ما تنشره. اربط اللعبة بحساب GitHub مرة واحدة، وبعدها كل «حفظ» يُنشر تلقائيًا ويصل لكل الموبايلات واللينك خلال دقيقة أو اثنتين، بدون رفع ملفات.', 'Edits stay on this device until you publish them. Connect your GitHub once and every Save is published automatically, reaching all phones and the link within a minute or two, no file uploads.') + '</p>' +
+    '<label class="field"><span>' + L('رمز GitHub (Token)', 'GitHub token') + '</span><input type="password" data-gh="tok" autocomplete="off" value="' + esc(gh.tok || '') + '" placeholder="github_pat_…"></label>' +
+    '<label class="field"><span>' + L('المستودع (حساب/اسم)', 'Repository (owner/name)') + '</span><input type="text" data-gh="repo" dir="ltr" value="' + esc(gh.repo || 'kenzyeyad64-crypto/kenzyeyad64-crypto.github.io') + '"></label>' +
+    '<label class="field"><span>' + L('الفرع', 'Branch') + '</span><input type="text" data-gh="br" dir="ltr" value="' + esc(gh.br || 'main') + '"></label>' +
+    '<label class="tog"><span>' + L('نشر تلقائي عند كل حفظ', 'Publish automatically on every Save') + '</span><input type="checkbox" data-gh="auto"' + (gh.auto !== false ? ' checked' : '') + '></label>' +
+    '<div class="row">' + btn('publishNow', L('انشر الآن للجميع', 'Publish to everyone now'), '') + btn('publish', L('تحميل ملف النشر (يدوي)', 'Download the file (manual)'), 'alt') + '</div>' +
+    '<p class="note">' + L('إنشاء الرمز: GitHub ← Settings ← Developer settings ← Personal access tokens ← Fine-grained tokens ← Generate. اختر مستودع اللعبة فقط، وفي Permissions اجعل Contents: Read and write. الرمز يُحفظ على هذا الجهاز فقط ولا يُنشر لأحد.', 'Create the token: GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate. Pick only the game repository and set Contents: Read and write. The token is kept on this device only and is never published.') + '</p></section>' +
     '<section class="card"><h3>' + t('s.data') + '</h3><div class="row">' + btn('export', t('s.export')) + btn('import', t('s.import'), 'alt') + '<input type="file" accept="application/json,.json" hidden id="impf"></div>' +
     '<div class="row">' + btn('unlockAll', t('s.unlockAll'), 'alt') + btn('resetProgress', t('s.resetProgress'), 'danger') + btn('resetScores', t('s.resetScores'), 'danger') + btn('resetQuests', t('s.resetQuests'), 'danger') + btn('resetAll', t('s.resetAll'), 'danger') + '</div></section>';
   body.innerHTML = h; body.scrollTop = keep; draft.chars.forEach((_, i) => preview(i));
@@ -3779,6 +3788,7 @@ function onClick(e) {
   else if (a === 'adremove') { draft.ads.houseImage = null; render(); }
   else if (a === 'export') exportCfg();
   else if (a === 'publish') publishCfg();
+  else if (a === 'publishNow') { ghSet({}); publishGH(draft).then(ok => { if (ok) { KZ.cfg = KZ.clone(draft); KZ.saveCfg(); } }); }
   else if (a === 'import') $('#impf').click();
   else if (a === 'unlockAll') { KZ.prog.unlocked = KZ.LEVELS.length; KZ.saveProg(); KZ.toast(t('s.unlocked')); }
   else if (a === 'resetProgress') { if (needConfirm('rp', b)) { KZ.prog.unlocked = 1; KZ.prog.stars = []; KZ.saveProg(); KZ.toast(t('s.progressReset')); } }
@@ -3786,8 +3796,36 @@ function onClick(e) {
   else if (a === 'resetQuests') { if (needConfirm('rq', b)) { KZ.quest.reset(); KZ.toast(t('s.questsReset')); } }
   else if (a === 'resetAll') { if (needConfirm('ra', b)) { KZ.store.del('kz_cfg'); draft = KZ.clone(KZ.defaults); render(); } }
 }
+
+/* ---------- one-tap live publishing: writes published.json straight into the GitHub repo ---------- */
+function ghGet() { try { return JSON.parse(localStorage.getItem('kz_gh') || '{}') || {}; } catch (e) { return {}; } }
+function ghSet(o) { try { localStorage.setItem('kz_gh', JSON.stringify(Object.assign(ghGet(), o))); } catch (e) {} }
+document.addEventListener('change', e => { const el = e.target.closest && e.target.closest('[data-gh]'); if (!el) return; const k = el.dataset.gh; ghSet({ [k]: el.type === 'checkbox' ? el.checked : el.value.trim() }); });
+const b64u = s => { const by = new TextEncoder().encode(s); let bin = ''; for (let i = 0; i < by.length; i += 0x8000) bin += String.fromCharCode.apply(null, by.subarray(i, i + 0x8000)); return btoa(bin); };
+async function publishGH(cfgObj, quiet) {
+  const gh = ghGet(); if (!gh.tok) { if (!quiet) KZ.toast(L('ضع رمز GitHub أولاً', 'Add the GitHub token first')); return false; }
+  const repo = (gh.repo || 'kenzyeyad64-crypto/kenzyeyad64-crypto.github.io').trim(), br = (gh.br || 'main').trim(), url = 'https://api.github.com/repos/' + repo + '/contents/published.json';
+  const hd = { Authorization: 'Bearer ' + gh.tok, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+  const c = KZ.clone(cfgObj); delete c._ts; delete c.newpass; delete c.pinHash; c.pin = '';       /* the password hash is never published */
+  const ts = Date.now(), body = JSON.stringify({ ts, cfg: c });
+  KZ.toast(L('جاري النشر…', 'Publishing…'));
+  try {
+    for (let tr = 0; tr < 2; tr++) {
+      let sha; const g = await fetch(url + '?ref=' + encodeURIComponent(br) + '&t=' + Date.now(), { headers: hd, cache: 'no-store' });
+      if (g.ok) sha = (await g.json()).sha; else if (g.status !== 404) throw new Error(g.status === 401 ? 'token' : g.status === 403 ? 'perm' : 'http' + g.status);
+      const p = await fetch(url, { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, hd), body: JSON.stringify({ message: 'publish settings ' + new Date(ts).toISOString(), content: b64u(body), branch: br, sha }) });
+      if (p.ok) { KZ.pubMem = { ts, cfg: c }; KZ.store.set('kz_pub', KZ.pubMem); KZ.setPubTs && KZ.setPubTs(ts); KZ.toast(L('تم النشر ✅ يصل للجميع خلال دقيقة أو اثنتين', 'Published ✅ everyone gets it in a minute or two')); return true; }
+      if (p.status !== 409 && p.status !== 422) throw new Error(p.status === 401 ? 'token' : p.status === 403 || p.status === 404 ? 'perm' : 'http' + p.status);
+    }
+    throw new Error('conflict');
+  } catch (err) {
+    const m = String(err.message || err);
+    KZ.toast(m === 'token' ? L('الرمز غير صحيح أو منتهي', 'Token is wrong or expired') : m === 'perm' ? L('الرمز لا يملك صلاحية على هذا المستودع (Contents: Read and write)', 'Token has no write access to this repository') : L('فشل النشر، حاول مرة أخرى (' + m + ')', 'Publish failed, try again (' + m + ')'));
+    return false;
+  }
+}
 function publishCfg() {
-  const c = KZ.clone(draft); delete c._ts; delete c.newpass; c.pin = '';
+  const c = KZ.clone(draft); delete c._ts; delete c.newpass; delete c.pinHash; c.pin = '';
   const json = JSON.stringify({ ts: Date.now(), cfg: c });
   try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' })); a.download = 'published.json'; document.body.appendChild(a); a.click(); a.remove(); } catch (e) {}
   KZ.toast(L('تم تجهيز published.json (' + Math.round(json.length / 1024) + ' KB). ارفعه على GitHub', 'published.json ready (' + Math.round(json.length / 1024) + ' KB). Upload it to GitHub'));
@@ -3815,6 +3853,7 @@ async function save() {
   KZ.cfg = d; const ok = KZ.saveCfg(); KZ.fixSel(); KZ.applyLevels(); KZ.prog.unlocked = Math.min(KZ.prog.unlocked, KZ.LEVELS.length);
   KZ.applyLang(); KZ.rebuildHeroes(); KZ.updateVisibility(); KZ.setVolume(); KZ.rebuildScenery(); KZ.ui.refresh(); KZ.hooks.cfg.forEach(f => f());
   KZ.toast(ok ? t('s.saved') : t('s.quota')); closeSettings();
+  { const g = ghGet(); if (g.tok && g.auto !== false) setTimeout(() => publishGH(KZ.cfg, true), 600); }
 }
 function openSettings() { draft = KZ.clone(KZ.cfg); render(); $('#settings').hidden = false; }
 function closeSettings() { $('#settings').hidden = true; draft = null; confirmKey = ''; }
@@ -3853,7 +3892,7 @@ KZ.ads && KZ.ads.paint();
 })();
 
 /* pick up what the manager published: now, every 45 s, and whenever the app comes back to the screen */
-KZ.pullPublished(); setInterval(KZ.pullPublished, 45000);
+KZ.pullPublished(); setInterval(KZ.pullPublished, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) KZ.pullPublished(); });
 window.addEventListener('focus', KZ.pullPublished); window.addEventListener('online', KZ.pullPublished);
 </script>
