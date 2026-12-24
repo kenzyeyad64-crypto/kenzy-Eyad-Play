@@ -1,5 +1,5 @@
 /* Offline + live updates for the one-file version. Change the number when you upload a new index.html. */
-const CACHE = 'kenzy-eyad-single-v4.5';
+const CACHE = 'kenzy-eyad-single-v4.7';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'favicon.png'];
 const refresh = () => caches.open(CACHE).then(c => Promise.all(CORE.map(u => fetch(u, { cache: 'no-cache' }).then(r => { if (r && r.ok) return c.put(u, r); }).catch(() => {}))));
 self.addEventListener('install', e => { e.waitUntil(refresh().then(() => self.skipWaiting())); });

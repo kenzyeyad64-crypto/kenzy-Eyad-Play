@@ -557,6 +557,7 @@ body{
         <div><dt data-i="bestL"></dt><dd id="oBest">0</dd></div>
       </dl>
       <button class="btn small" id="bRevive" hidden data-i="watchAd"></button>
+      <button class="btn small" id="bReviveC" hidden></button>
       <button class="btn" id="bAgain" data-i="again"></button>
       <button class="btn alt small" id="bMenu" data-i="mainMenu"></button>
     </div>
@@ -1067,14 +1068,13 @@ KZ.VEHICLES = {
   car:  { ar: 'سيارة', en: 'Car' },
   jeep: { ar: 'جيب', en: 'Jeep' },
   bike: { ar: 'موتوسيكل', en: 'Motorbike' },
-  scooter: { ar: 'سكوتر', en: 'Scooter' },
-  horse: { ar: 'حصان', en: 'Horse' }
+  scooter: { ar: 'سكوتر', en: 'Scooter' }
 };
-KZ.VEHICLE_ORDER = ['foot', 'car', 'jeep', 'bike', 'scooter', 'horse'];
+KZ.VEHICLE_ORDER = ['foot', 'car', 'jeep', 'bike', 'scooter'];
 
 /* Small inline SVG icons (no external files, work offline) */
 KZ.ICON = {
-  get horse() { return '<svg viewBox="0 0 32 24" aria-hidden="true"><text x="16" y="20" font-size="21" text-anchor="middle">🐴</text></svg>'; }, get jeep() { return KZ.ICON.car; }, get scooter() { return KZ.ICON.bike; },
+  get jeep() { return KZ.ICON.car; }, get scooter() { return KZ.ICON.bike; },
   lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1.5A1.5 1.5 0 0 1 20 11.5v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5v-8A1.5 1.5 0 0 1 5.5 10H7zm2 0h6V7a3 3 0 0 0-6 0v3z" fill="currentColor"/></svg>',
   star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.2 1.2-6.5L2.5 9.5l6.6-.9L12 2.6z"/></svg>',
   foot: '<svg viewBox="0 0 32 24" aria-hidden="true"><circle cx="19" cy="4.5" r="3" fill="currentColor"/><path d="M17 9l-4 3-3-1.5M17 9l2 5-4 3 1 5M19 14l4 2M13 12l-1 5-5 3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -2152,7 +2152,7 @@ function buildHero(c) {
     }
   }
   /* vehicles, built once and shown on demand */
-  ['car', 'jeep', 'bike', 'scooter', 'horse'].forEach(k => { const v = buildVehicle(k, c.color); v.visible = false; h.holder.add(v); h.veh[k] = v; });
+  ['car', 'jeep', 'bike', 'scooter'].forEach(k => { const v = buildVehicle(k, c.color); v.visible = false; h.holder.add(v); h.veh[k] = v; });
   return h;
 }
 
@@ -2643,7 +2643,7 @@ const compHero = () => { const id = KZ.compId(); return id ? KZ.heroes[id] : nul
 function setState(s) {
   G.state = s;
   KZ.musicOn = s === 'playing' || s === 'countdown' || s === 'finish' || s === 'win' || s === 'menu' || s === 'map' || s === 'worlds';
-  if ((s === 'over' || s === 'win') && !G.paid && KZ.wallet) { G.paid = true; KZ.wallet.add(G.coins * (1 + .1 * ((KZ.wallet.up && KZ.wallet.up.coin) || 0))); }
+  if ((s === 'over' || s === 'win') && !G.paid && KZ.wallet) { { const d = Math.max(0, G.coins - (G.paidC || 0)); G.paid = true; G.paidC = G.coins; KZ.wallet.add((s === 'win' ? 25 : 0) + d * (1 + .1 * ((KZ.wallet.up && KZ.wallet.up.coin) || 0))); } }
   KZ.setState = setState; if (KZ.quest) KZ.quest.event('state', s); if (KZ.stats) KZ.stats.event(s);
   if (s !== 'playing') KZ.engine(false);
   KZ.snapCam = KZ.snapCam || false;
@@ -2693,7 +2693,7 @@ function resetRun(kind, world) {
   Object.assign(G, { kind, dist: 0, coins: 0, speed: 0, t: 0, deadT: 0, finT: 0, mile: 500, go: false, revived: false, possible: 0, house: null, houseZ: 0, gate: null, gateZ: 0, finStage: 0, gh: 0, onRamp: false, tricked: null, boost: 0, x2: 0, quiet: 0, lastBark: -9,
     maxSpeed: M.max * sp * scale, startSpeed: M.start * sp, accel: M.acc * sp,
     maxHearts: Math.max(1, Math.round(M.hearts(cfg().game))), gapTime: M.gap,
-    lane: 1, sinceRow: 0, gap: 16, invuln: 0, magnet: 0, shield: false, combo: 0, comboT: 0, mult: 1, streak: 0, paid: false, skill: 0, swapCD: 0, pk: rnd(120, 220), slideQ: false, emoteT: rnd(6, 10) });
+    lane: 1, sinceRow: 0, gap: 16, invuln: 0, magnet: 0, shield: false, combo: 0, comboT: 0, mult: 1, streak: 0, paid: false, paidC: 0, reviveN: 0, skill: 0, swapCD: 0, pk: rnd(120, 220), slideQ: false, emoteT: rnd(6, 10) });
   { const up = (KZ.wallet && KZ.wallet.up) || {}; G.maxHearts += up.heart || 0; G.shield = !!up.shield; }
   G.hearts = G.maxHearts;
   Object.assign(P, { x: 0, y: 0, vy: 0, slide: 0 }); HIST.length = 0;
@@ -2984,7 +2984,7 @@ function dyingTick(dt) {
   if (G.deadT > 1.1) { setState('over'); sfx.over(); KZ.ui.runOver(); }
 }
 KZ.revive = function () {
-  G.revived = true; G.hearts = 1; G.invuln = 2.6; KZ.ui.paintHearts();
+  G.revived = true; G.paid = false; G.hearts = 1; G.invuln = 2.6; KZ.ui.paintHearts();
   KZ.items.filter(it => it.z > -26).forEach(it => { KZ.scene.remove(it.o); KZ.items.splice(KZ.items.indexOf(it), 1); });
   const m = mainHero(); if (m) { m.body.rotation.set(0, 0, 0); m.sy = 1; }
   P.y = 0; P.vy = 0; P.slide = 0; G.cd = 2.4; G.go = false; setState('countdown'); KZ.ui.showHud(); KZ.ui.setCount('3');
@@ -3430,6 +3430,7 @@ function renderModes() {
 function paintHome() { renderChars(); renderVehicles(); renderModes(); $('#mBest').textContent = KZ.fmt(S.best[S.mode]); }
 
 /* ---------- level map ---------- */
+const L0 = () => KZ.lang() === 'ar';
 function renderMap() {
   const grid = $('#mapGrid'); grid.innerHTML = ''; const L = KZ.lang(), cur = Math.min(KZ.prog.unlocked, KZ.LEVELS.length) - 1;
   KZ.LEVELS.forEach((lv, i) => {
@@ -3511,6 +3512,7 @@ function runOver() {
   $('#oDist').textContent = KZ.fmt(Math.floor(G.dist)) + ' ' + t('meter'); $('#oCoins').textContent = KZ.fmt(G.coins); $('#oScore').textContent = KZ.fmt(sc);
   $('#oBest').textContent = KZ.fmt(hi); $('#ovRec').hidden = !rec;
   const lv = G.kind === 'level'; $('#bAgain').textContent = t(lv ? 'retry' : 'again'); $('#bMenu').textContent = t(lv ? 'toMap' : 'mainMenu');
+  { const rc = $('#bReviveC'), W = KZ.wallet, price = 60 + 20 * (G.reviveN || 0); rc.hidden = !(W && !G.revived && G.kind !== undefined); rc.textContent = (L0() ? 'كمّل بـ ' : 'Continue for ') + price + ' 🪙'; rc.dataset.p = price; rc.classList.toggle('alt', !W || W.coins < price); }
   $('#bRevive').hidden = !(KZ.ads && KZ.ads.canReward() && !G.revived);
   KZ.quest.event('run', { dist: G.dist, vehicle: S.vehicle, world: lv ? KZ.LEVELS[G.level].world : S.world, kind: G.kind, won: false });
   KZ.banter.on('over');
@@ -3530,7 +3532,7 @@ KZ.ui = {
   showAbout() { sfx.click(); showUI(['about']); $('#aboutVer').textContent = t('version') + ' ' + (KZ.VERSION || ''); },
   showQuests() { sfx.click(); KZ.quest.render(); showUI(['quests']); }
 };
-KZ.VERSION = '4.5';
+KZ.VERSION = '4.7';
 
 /* ---------- buttons ---------- */
 const on = (id, f) => $(id).addEventListener('click', f);
@@ -3580,6 +3582,7 @@ on('#bWorldsBack', () => KZ.toMenu()); on('#mapBack', () => KZ.toMenu());
 on('#bSwap', () => KZ.swapHero()); on('#bResume', KZ.resumeGame); on('#bPause', KZ.pauseGame); on('#bQuit', () => KZ.toMenu());
 on('#bNext', () => KZ.startLevel(Math.min(KZ.LEVELS.length - 1, G.level + 1))); on('#bReplay', () => KZ.restart()); on('#bWinMap', () => KZ.toMap());
 on('#bAgain', () => KZ.restart()); on('#bMenu', () => (G.kind === 'level' ? KZ.toMap() : KZ.toMenu()));
+on('#bReviveC', () => { const W = KZ.wallet, p = +$('#bReviveC').dataset.p; if (W.coins < p) { sfx.hit(); KZ.toast((KZ.lang() === 'ar' ? 'محتاج ' : 'You need ') + (p - W.coins) + ' 🪙'); return; } W.coins -= p; KZ.store.set('kz_wallet', W); G.reviveN = (G.reviveN || 0) + 1; KZ.revive(); });
 on('#bRevive', () => KZ.ads.rewarded(ok => { if (ok) { KZ.toast(t('rewardOk')); KZ.revive(); } }));
 on('#bAbout', () => KZ.ui.showAbout()); on('#bAboutBack', () => { sfx.click(); showUI(['menu']); });
 on('#bQuests', () => KZ.ui.showQuests()); on('#qBack', () => { sfx.click(); showUI(['menu']); });
